@@ -1,5 +1,8 @@
 import type { SourceBook } from "../lib/types";
 import sentencesA1 from "./sentences/institute-of-artificial-consciousness-a1.json";
+import sentencesA2 from "./sentences/institute-of-artificial-consciousness-a2.json";
+import sentencesB1 from "./sentences/institute-of-artificial-consciousness-b1.json";
+import sentencesB2 from "./sentences/institute-of-artificial-consciousness-b2.json";
 
 // "The Institute of Advanced Research and Experimental Artificial Consciousness": the Kazakh
 // original and its English translations at four levels, from the author's PDFs (a1, а2, В1, с1).
@@ -641,6 +644,7 @@ export const INSTITUTE_BOOKS: SourceBook[] = [
     genre: "Ғылыми фантастика",
     version: 1,
     cover: COVER,
+    sentences: sentencesA2,
     description: {
       kk: "Айқынның қарапайым өмірі 2108 жылғы құпия тәжірибеге айналады: Қазақия, люмен тасы, роботтардың бүлігі және Хазар қаласындағы институт.",
       en: "Aikyn's ordinary life turns out to be a secret experiment in the year 2108: Kazakhia, the lumen stone, a robot rebellion and the institute in the city of Khazar.",
@@ -897,6 +901,7 @@ export const INSTITUTE_BOOKS: SourceBook[] = [
     genre: "Ғылыми фантастика",
     version: 1,
     cover: COVER,
+    sentences: sentencesB1,
     description: {
       kk: "Достық, өнер мен отбасы туралы әңгіме ғылыми фантастикаға ұласады. Виртуалды шындық, жасанды сана және адамгершілік сабағы.",
       en: "A story about friendship, art and family turns into science fiction: virtual reality, artificial consciousness and a lesson in humanity.",
@@ -1171,23 +1176,6 @@ export const INSTITUTE_BOOKS: SourceBook[] = [
         ],
       },
       {
-        title: "The Conspiracy in the Laboratory and the Rebirth of the Characters",
-        paragraphs: [
-          `In the laboratory, they were welcomed by a scientist in a white coat, Koktem Okzhetpesuly. Nurkhan asked him to show the experiment to the two guests.`,
-          `Koktem took a brown liquid from a secret cabinet and asked them to drink it. Although Nurkhan doubted it, noticing that this mixture did not contain aldehyde, Koktem assured him that this substance would have a positive effect on the brain's neurons. After Nurkhan, Tungiyk, and Zhanyl drank the beverage, they all fell fast asleep exactly 3.6 minutes later. This was a trick Koktem had planned in advance.`,
-          `{A few|a few} minutes later, they woke up inside transparent vacuum capsules. Nurkhan {got angry|get angry} and said he would bring Koktem to justice. But Koktem forced them into a state of unconscious sleep.`,
-          `In the morning, Koktem opened the vacuums and woke them up one by one. He explained that he took this step to stop the corruption Nurkhan had been committing together with Aya Saktagan.`,
-          `The negative intentions in the brains of the three awakened men had been erased, and new, positive memories had been inserted in their place. The chief scientist, Koktem, set them on the right path by changing their memories. As a result, Nurkhan turned into an honest leader who cared about the country, while Tungiyk and Zhanyl became citizens who truly loved their professions.`,
-        ],
-        original: [
-          `Зертханада оларды ақ халатты ғалым Көктем Оқжетпесұлы қарсы алды. Нұрхан оған екі қонаққа тәжірибені көрсетуді өтінді.`,
-          `Көктем құпия шкафтан қоңыр сұйықтық алып, оны ішуді сұрады. Нұрхан бұл қосындының альдегид құрамында жоқ екенін айтып күмәнданғанымен, Көктем бұл заттың ми нейрондарына жағымды әсер ететінін айтты. Нұрхан, Тұңғиық және Жаңыл сусынды ішкен соң, 3,6 минуттан кейін тегіс ұйықтап қалды. Бұл Көктемнің алдын ала жоспарлаған айласы еді.`,
-          `Бірнеше минуттан соң олар мөлдір вакуумдық капсулалардың ішінде оянды. Нұрхан ашуланып, Көктемді заң алдында жауапқа тартатынын айтты. Бірақ Көктем оларды күштеп бейсаналы ұйқы режиміне көшірді.`,
-          `Таңертең Көктем вакуумдарды ашып, оларды біртіндеп оятты. Ол Нұрханның Ая Сақтағанмен бірге жасаған жемқорлықтарын тоқтату үшін осындай қадамға барғанын жеткізді.`,
-          `Оянған 3 адамның миындағы теріс пиғылдар өшіріліп, орнына жаңа жағымды естеліктер енгізілген еді. Бас ғалым Көктем олардың жадын өзгерту арқылы тура жолға салды. Нәтижесінде Нұрхан елдің қамын ойлайтын адал басшыға, ал Тұңғиық пен Жаңыл өз кәсібін сүйетін азаматтарға айналып шыға келді.`,
-        ],
-      },
-      {
         title: "The Conspiracy in the Laboratory and Koktem's Trick",
         paragraphs: [
           `In the laboratory, they were welcomed by a scientist in a white coat, Koktem Okzhetpesuly. Nurkhan asked him to show an experiment to the two guests. Koktem took a thick brown liquid from a secret cabinet, created a chemical reaction, and offered it to them to drink.`,
@@ -1255,6 +1243,7 @@ export const INSTITUTE_BOOKS: SourceBook[] = [
     genre: "Ғылыми фантастика",
     version: 1,
     cover: COVER,
+    sentences: sentencesB2,
     description: {
       kk: "Шығарманың толық мәтінге жақын нұсқасы (C1). Алматыдағы бір күннен басталған оқиға 2108 жылғы институттағы түнгі шайқаспен аяқталады.",
       en: "The fullest version of the novel (C1). A day in Almaty leads to the year 2108, a robot rebellion and a night battle at the institute.",
