@@ -4,8 +4,11 @@
 
 import { BAKALY_IRREGULAR, BAKALY_LEXICON } from "./lexicon-bakaly";
 import { INSTITUTE_IRREGULAR, INSTITUTE_LEXICON } from "./lexicon-institute";
+import { IMPORTED_LEXICON } from "./imported";
 
 export const LEXICON: Record<string, string> = {
+  // Expressions glossed by translators of imported books (src/content/imported/).
+  ...IMPORTED_LEXICON,
   ...BAKALY_LEXICON,
   ...INSTITUTE_LEXICON,
   // People and places

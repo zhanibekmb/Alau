@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { SOURCE_BOOKS } from "../content/books";
 import { IRREGULAR_FORMS, LEXICON } from "../content/lexicon";
-import { MissingGlossError, buildEdition, paginate, resolveLemma } from "./publish";
+import {
+  MissingGlossError,
+  MissingSentenceTranslationError,
+  SentenceTranslationNotAllowedError,
+  buildEdition,
+  groupKey,
+  paginate,
+  resolveLemma,
+  sentenceGroups,
+} from "./publish";
 import { createRateLimiter, isLicenseValid, serveChapter } from "./serve";
 import { INITIAL_STATE, addWord, mergeProgress, parseStoredState, progressPercent } from "./state";
 import type { License, SourceBook } from "./types";
@@ -88,6 +97,72 @@ describe("content", () => {
       expect(chapter.firstPage).toBe(info.chapters[i].lastPage + 1);
     });
     expect(info.chapters.at(-1)?.lastPage).toBe(info.totalPages);
+  });
+});
+
+describe("sentence translations", () => {
+  const groupsOf = (paragraph: string) =>
+    sentenceGroups(buildEdition(book([paragraph]), dictionary).chapters[0].pages[0].paragraphs[0]).map(groupKey);
+
+  it.each(SOURCE_BOOKS.filter((b) => b.sentences).map((b) => [b.slug, b] as const))(
+    "%s has no translation left over from older text",
+    (_, source) => {
+      expect(buildEdition(source, dictionary).staleSentences).toEqual([]);
+    },
+  );
+
+  it("keeps a speech tag and both halves of a quote with their sentence", () => {
+    expect(groupsOf('"You are good friends!" says the teacher. They {look for|look for} it.')).toEqual([
+      '"You are good friends!" says the teacher.',
+      "They look for it.",
+    ]);
+    expect(groupsOf('"Kara! Come back!" The bird flew.')).toEqual(['"Kara! Come back!"', "The bird flew."]);
+    expect(groupsOf("“Look! Look!” said Dana.")).toEqual(["“Look! Look!” said Dana."]);
+  });
+
+  it("does not treat an apostrophe as a quote", () => {
+    expect(groupsOf("The horse’s eyes were big. She ran.")).toEqual(["The horse’s eyes were big.", "She ran."]);
+  });
+
+  it("builds without translations when the book has none", () => {
+    const chapter = buildEdition(book(["She ran. He ran."]), dictionary).chapters[0];
+    expect(chapter.sentences).toBeUndefined();
+    expect(chapter.pages[0].paragraphs[0].every((s) => s.tg === undefined)).toBe(true);
+  });
+
+  it("gives every sentence of a group the group's translation", () => {
+    const sentences = { '"Kara! Come back!" said Dana.': "— Қара! Қайт! — деді Дана.", "She ran.": "Ол жүгірді." };
+    const chapter = buildEdition(book(['"Kara! Come back!" said Dana. She ran.'], { sentences }), dictionary)
+      .chapters[0];
+    const tgs = chapter.pages[0].paragraphs[0].map((s) => s.tg);
+    expect(tgs).toEqual([0, 0, 0, 1]);
+    expect(chapter.sentences).toEqual({ 0: "— Қара! Қайт! — деді Дана.", 1: "Ол жүгірді." });
+  });
+
+  it("blocks a book whose translations miss a sentence, naming it", () => {
+    const build = () => buildEdition(book(["She ran. He ran."], { sentences: { "She ran.": "Ол жүгірді." } }), dictionary);
+    expect(build).toThrow(MissingSentenceTranslationError);
+    expect(build).toThrow(/He ran\./);
+  });
+
+  it("blocks translations on a license without AI processing", () => {
+    const noAi = license({ allows: { translation: true, adaptation: true, aiProcessing: false, paidAccess: false } });
+    const build = () =>
+      buildEdition(book(["She ran."], { license: noAi, sentences: { "She ran.": "Ол жүгірді." } }), dictionary);
+    expect(build).toThrow(SentenceTranslationNotAllowedError);
+  });
+
+  it("reports translations whose sentence is gone", () => {
+    const edition = buildEdition(
+      book(["She ran."], { sentences: { "She ran.": "Ол жүгірді.", "He ran.": "Ол жүгірді." } }),
+      dictionary,
+    );
+    expect(edition.staleSentences).toEqual(["He ran."]);
+  });
+
+  it("keeps translations out of the book info", () => {
+    const edition = buildEdition(book(["She ran."], { sentences: { "She ran.": "Ол жүгірді." } }), dictionary);
+    expect(JSON.stringify(edition.info)).not.toContain("Ол жүгірді");
   });
 });
 

@@ -10,7 +10,7 @@ const LICENSE: SourceBook["license"] = {
   holder: "Ites Shynbatyr",
   status: "active",
   validUntil: null,
-  allows: { translation: true, adaptation: true, aiProcessing: false, paidAccess: true },
+  allows: { translation: true, adaptation: true, aiProcessing: true, paidAccess: true },
 };
 
 const COVER: SourceBook["cover"] = {

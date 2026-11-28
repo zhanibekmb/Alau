@@ -51,13 +51,30 @@ export type SourceBook = {
   license: License;
   /** `original` is the chapter in the language the book was written in (Kazakh), shown on request. */
   chapters: { title: string; paragraphs: string[]; original?: string[] }[];
+  /**
+   * Kazakh translations of sentence groups, keyed by the group's English text (see
+   * `sentenceGroups` in publish.ts). Absent means the book has no sentence translations;
+   * present means every group of every chapter must have one.
+   */
+  sentences?: Record<string, string>;
+  /**
+   * Who made `sentences`: "ai" (the default) shows the "made with AI" caption and needs the
+   * license to allow AI processing; "human" is a translator's own work.
+   */
+  sentencesBy?: SentencesBy;
 };
+
+export type SentencesBy = "ai" | "human";
+
+/** One work loaded by `npm run import-book`: its levels and the expressions its translator glossed. */
+export type ImportedWork = { books: SourceBook[]; lexicon: Record<string, string> };
 
 export type Gloss = { id: string; lemma: string; kk: string; ipa: string; pos: string };
 
 /** A word carries a gloss id. Punctuation and spaces do not. */
 export type Token = { t: string; g?: string; ph?: number };
-export type Sentence = { id: string; tokens: Token[] };
+/** `tg` is the sentence's translation group in its chapter, set only when the book has translations. */
+export type Sentence = { id: string; tokens: Token[]; tg?: number };
 export type Paragraph = Sentence[];
 export type Page = { number: number; paragraphs: Paragraph[] };
 
@@ -70,6 +87,10 @@ export type ChapterFile = {
   pages: Page[];
   glosses: Record<string, Gloss>;
   original?: string[];
+  /** Who made `sentences`, so the reader knows whether to say they were made with AI. */
+  sentencesBy?: SentencesBy;
+  /** Kazakh translation of each translation group (`Sentence.tg`) in this chapter. */
+  sentences?: Record<number, string>;
 };
 
 export type ChapterOutline = { n: number; title: string; firstPage: number; lastPage: number };

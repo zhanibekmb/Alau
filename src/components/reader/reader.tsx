@@ -23,7 +23,7 @@ import { ChapterMenu, OriginalPanel, SettingsPanel } from "./panels";
 import { ChapterEnd, chapterEndDue, markChapterEndShown } from "./chapter-end";
 import { Paywall } from "./paywall";
 import { useGuestStreakNudge } from "../guest-nudge";
-import { WordPopover, placePopover, type PopoverPlace } from "./word-popover";
+import { WordPopover, groupRect, placePopover, type PopoverPlace, type Rect } from "./word-popover";
 
 const FONT_FAMILY = { serif: "var(--ff-pt-serif)", sans: "var(--ff-inter)", lora: "var(--ff-lora)" };
 
@@ -94,20 +94,27 @@ type Selection = {
   sentenceId: string;
   tokenIndex: number;
   ph?: number;
+  /** The sentence's translation group (Sentence.tg), when the book has sentence translations. */
+  tg?: number;
   gloss: Gloss;
   surface: string;
   sentence: string;
+  /** What the card is placed by on screen: the word, stretched to the height of its sentence group when it has a translation. */
+  anchor: Rect;
   place: PopoverPlace;
 };
 
 const PageText = memo(function PageText({
   page,
   selection,
+  highlightTg,
   savedIds,
   onTap,
 }: {
   page: Page;
   selection: Pick<Selection, "sentenceId" | "tokenIndex" | "ph"> | null;
+  /** The translation group whose sentences are highlighted while its translation is open. */
+  highlightTg: number | null;
   savedIds: Set<string>;
   onTap: (event: MouseEvent<HTMLDivElement>) => void;
 }) {
@@ -126,20 +133,27 @@ const PageText = memo(function PageText({
     <div onClick={onTap} onKeyDown={onKeyDown}>
       {page.paragraphs.map((paragraph) => (
         <p key={paragraph[0].id} className="mb-[1.3em]">
-          {paragraph.map((sentence) =>
-            sentence.tokens.map((token, i) => {
-              if (!token.g) return <span key={`${sentence.id}-${i}`}>{token.t}</span>;
+          {paragraph.map((sentence) => {
+            const inGroup = highlightTg !== null && sentence.tg === highlightTg;
+            return sentence.tokens.map((token, i) => {
+              if (!token.g) {
+                return (
+                  <span key={`${sentence.id}-${i}`} className={inGroup ? "sentence-selected" : undefined} data-tg={sentence.tg}>
+                    {token.t}
+                  </span>
+                );
+              }
               const isSelected =
                 selection?.sentenceId === sentence.id &&
                 (selection.tokenIndex === i || (token.ph !== undefined && selection.ph === token.ph));
-              const className = `word${savedIds.has(token.g) ? " word-saved" : ""}${isSelected ? " word-selected" : ""}`;
+              const className = `word${savedIds.has(token.g) ? " word-saved" : ""}${isSelected ? " word-selected" : ""}${inGroup ? " sentence-selected" : ""}`;
               return (
-                <span key={`${sentence.id}-${i}`} role="button" tabIndex={0} className={className} data-s={sentence.id} data-t={i}>
+                <span key={`${sentence.id}-${i}`} role="button" tabIndex={0} className={className} data-s={sentence.id} data-t={i} data-tg={sentence.tg}>
                   {token.t}
                 </span>
               );
-            }),
-          )}
+            });
+          })}
         </p>
       ))}
     </div>
@@ -166,6 +180,8 @@ export function Reader({
   const [chapterEnd, setChapterEnd] = useState<number | null>(null);
   const [panel, setPanel] = useState<"chapters" | "settings" | "original" | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
+  /** The sentence translation is shown in the card and its group highlighted in the text. */
+  const [translationOpen, setTranslationOpen] = useState(false);
 
   const resumePage = stored && !stored.finished ? stored.page : 1;
   const rawPage = chosenPage ?? (hydrated ? resumePage : null);
@@ -196,7 +212,12 @@ export function Reader({
   const savedIds = new Set(Object.keys(words));
   const bookWordCount = Object.values(words).filter((w) => w.slug === book.slug).length;
 
-  const closeSelection = useCallback(() => setSelection(null), []);
+  const closeSelection = useCallback(() => {
+    setSelection(null);
+    setTranslationOpen(false);
+  }, []);
+  const sentenceTranslation = selection?.tg !== undefined ? file?.sentences?.[selection.tg] : undefined;
+  const highlightTg = selection && translationOpen && sentenceTranslation ? (selection.tg ?? null) : null;
 
   useEffect(() => {
     if (!selection && !panel) return;
@@ -226,14 +247,25 @@ export function Reader({
       token.ph === undefined
         ? token.t
         : sentence.tokens.filter((t) => t.ph === token.ph).map((t) => t.t).join(" ");
+    // Another word of the same group keeps its translation open; any other word closes it.
+    const sameGroup = sentence.tg !== undefined && selection?.tg === sentence.tg;
+    if (!sameGroup) setTranslationOpen(false);
+    // A word with a sentence translation is placed under the word but past its whole group,
+    // so the card can open the translation without covering the sentence or moving.
+    const word = target.getBoundingClientRect();
+    const hasTranslation = sentence.tg !== undefined && file.sentences?.[sentence.tg] !== undefined;
+    const group = hasTranslation ? groupRect(sentence.tg!) : null;
+    const anchor: Rect = group ? { left: word.left, width: word.width, top: group.top, bottom: group.bottom } : word;
     setSelection({
       sentenceId,
       tokenIndex,
       ph: token.ph,
+      tg: sentence.tg,
       gloss,
       surface,
       sentence: sentenceText(sentence),
-      place: placePopover(target.getBoundingClientRect(), window.innerWidth, window.innerHeight),
+      anchor,
+      place: placePopover(anchor, window.innerWidth, window.innerHeight),
     });
     if (!settings.hintSeen) updateSettings({ hintSeen: true });
   };
@@ -375,7 +407,13 @@ export function Reader({
                   Chapter {chapterInfo.n}: {file.title}
                 </h1>
               )}
-              <PageText page={pageData} selection={selection} savedIds={savedIds} onTap={onTap} />
+              <PageText
+                page={pageData}
+                selection={selection}
+                highlightTg={highlightTg}
+                savedIds={savedIds}
+                onTap={onTap}
+              />
             </article>
 
             {/* Pinned to the bottom of the screen, so "Келесі" is always under the thumb. */}
@@ -437,7 +475,12 @@ export function Reader({
         <WordPopover
           gloss={selection.gloss}
           surface={selection.surface}
+          anchor={selection.anchor}
           place={selection.place}
+          translation={sentenceTranslation}
+          translationByAi={file?.sentencesBy !== "human"}
+          translationOpen={highlightTg !== null}
+          onToggleTranslation={() => setTranslationOpen((open) => !open)}
           saved={savedIds.has(selection.gloss.id)}
           onClose={closeSelection}
           onSave={() => {

@@ -167,6 +167,10 @@ body {
 .word-saved {
   border-bottom: 2px dotted var(--color-accent);
 }
+/* The sentence group whose translation is open in the word card. */
+.sentence-selected {
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
 .word-selected,
 .word-selected:hover {
   background: color-mix(in srgb, var(--color-accent) 45%, transparent);

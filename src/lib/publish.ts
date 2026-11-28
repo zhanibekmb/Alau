@@ -10,6 +10,7 @@ import type {
   Token,
 } from "./types";
 import { GIFT_CHAPTERS } from "./access";
+import { sentenceText } from "./text";
 
 /** Words that never open a translation, so they do not need one. */
 const NO_GLOSS = new Set(["a", "an", "the", "to", "of"]);
@@ -28,6 +29,15 @@ export class MissingGlossError extends Error {
     super(`Words without a translation: ${words.join(", ")}`);
   }
 }
+
+export class MissingSentenceTranslationError extends Error {
+  constructor(public readonly groups: string[]) {
+    super(`Sentences without a translation:\n${groups.map((g) => `  ${JSON.stringify(g)}`).join("\n")}`);
+  }
+}
+
+/** AI sentence translations need a license that allows AI processing; a translator's own do not. */
+export class SentenceTranslationNotAllowedError extends Error {}
 
 export function resolveLemma(word: string, { lexicon, irregular }: Dictionary): string | null {
   const w = word.toLowerCase().replace(/’/g, "'").replace(/'s$/, "").replace(/s'$/, "s");
@@ -126,6 +136,38 @@ export function splitSentences(paragraph: string): string[] {
   return paragraph.match(/[^.!?]+[.!?]*["”]?\s*/g) ?? [];
 }
 
+/** Whether a quote is still open after `text`. A straight quote toggles, “ opens, ” closes; ’ is an apostrophe. */
+function quoteOpenAfter(text: string, open: boolean): boolean {
+  for (const ch of text) {
+    if (ch === '"') open = !open;
+    else if (ch === "“") open = true;
+    else if (ch === "”") open = false;
+  }
+  return open;
+}
+
+/**
+ * Splits a paragraph into the units a reader sees translated. splitSentences cuts at every
+ * .!? so dialogue falls apart: `"Kara!` / `Come back!"` / `says Dana.`. A sentence joins the
+ * group before it when that group left a quote open or when it starts with a lowercase letter
+ * (a speech tag). Sentences, their ids and the pages stay as they are.
+ */
+export function sentenceGroups(paragraph: Paragraph): Sentence[][] {
+  const groups: Sentence[][] = [];
+  let open = false;
+  for (const sentence of paragraph) {
+    const text = sentenceText(sentence);
+    const last = groups.at(-1);
+    if (last && (open || /^[a-z]/.test(text))) last.push(sentence);
+    else groups.push([sentence]);
+    open = quoteOpenAfter(text, open);
+  }
+  return groups;
+}
+
+/** The key of a group in SourceBook.sentences: the visible English text, without markup. */
+export const groupKey = (group: Sentence[]) => group.map(sentenceText).join(" ");
+
 const wordCount = (tokens: Token[]) => tokens.filter((t) => /[A-Za-z]/.test(t.t)).length;
 
 export function paginate(paragraphs: Paragraph[], firstPage: number, perPage = WORDS_PER_PAGE): Page[] {
@@ -157,7 +199,8 @@ export function paginate(paragraphs: Paragraph[], firstPage: number, perPage = W
   return pages;
 }
 
-export type Edition = { info: BookInfo; source: SourceBook; chapters: ChapterFile[] };
+/** `staleSentences`: translation keys that no longer match any group of the text (a test keeps it empty). */
+export type Edition = { info: BookInfo; source: SourceBook; chapters: ChapterFile[]; staleSentences: string[] };
 
 export class InvalidPaywallError extends Error {}
 
@@ -187,9 +230,21 @@ function checkPaywall(source: SourceBook): void {
   }
 }
 
-/** Builds the chapter files. Throws if any meaningful word has no translation. */
+/**
+ * Builds the chapter files. Throws if any meaningful word has no translation, or, when the
+ * book has sentence translations, if any sentence group has none.
+ */
 export function buildEdition(source: SourceBook, dictionary: Dictionary): Edition {
   checkPaywall(source);
+  const translations = source.sentences;
+  const sentencesBy = source.sentencesBy ?? "ai";
+  if (translations && sentencesBy === "ai" && !source.license.allows.aiProcessing) {
+    throw new SentenceTranslationNotAllowedError(
+      `${source.slug}: has AI sentence translations, but its license does not allow AI processing`,
+    );
+  }
+  const untranslated = new Set<string>();
+  const usedKeys = new Set<string>();
   const missing = new Set<string>();
   const chapters: ChapterFile[] = [];
   let nextPage = 1;
@@ -206,6 +261,24 @@ export function buildEdition(source: SourceBook, dictionary: Dictionary): Editio
         return { id: `c${n}-s${sentenceIndex++}`, tokens };
       }),
     );
+
+    let sentences: Record<number, string> | undefined;
+    if (translations) {
+      sentences = {};
+      let tg = 0;
+      for (const group of paragraphs.flatMap(sentenceGroups)) {
+        const key = groupKey(group);
+        if (!key) continue;
+        if (!Object.hasOwn(translations, key)) {
+          untranslated.add(key);
+          continue;
+        }
+        usedKeys.add(key);
+        for (const sentence of group) sentence.tg = tg;
+        sentences[tg++] = translations[key];
+      }
+    }
+
     const pages = paginate(paragraphs, nextPage);
     nextPage += pages.length;
     chapters.push({
@@ -216,6 +289,7 @@ export function buildEdition(source: SourceBook, dictionary: Dictionary): Editio
       pages,
       glosses: ctx.glosses,
       ...(chapter.original ? { original: chapter.original } : {}),
+      ...(sentences ? { sentencesBy, sentences } : {}),
     });
   });
 
@@ -223,6 +297,7 @@ export function buildEdition(source: SourceBook, dictionary: Dictionary): Editio
     if (!Object.hasOwn(dictionary.lexicon, key)) missing.add(`keyword:${key}`);
   }
   if (missing.size > 0) throw new MissingGlossError([...missing].sort());
+  if (untranslated.size > 0) throw new MissingSentenceTranslationError([...untranslated]);
 
   const info: BookInfo = {
     slug: source.slug,
@@ -248,5 +323,6 @@ export function buildEdition(source: SourceBook, dictionary: Dictionary): Editio
     })),
   };
 
-  return { info, source, chapters };
+  const staleSentences = translations ? Object.keys(translations).filter((key) => !usedKeys.has(key)) : [];
+  return { info, source, chapters, staleSentences };
 }

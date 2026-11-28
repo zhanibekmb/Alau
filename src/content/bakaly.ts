@@ -1,4 +1,7 @@
 import type { SourceBook } from "../lib/types";
+import sentencesA1 from "./sentences/secret-of-lake-bakaly-a1.json";
+import sentencesA2 from "./sentences/secret-of-lake-bakaly-a2.json";
+import sentencesB1 from "./sentences/secret-of-lake-bakaly-b1.json";
 
 // "The Secret of Lake Bakaly" by Ites Shynbatyr: the Kazakh original and its English
 // translations adapted to four levels. Taken from the author's PDFs (А1, А2, В1, Б2-С1).
@@ -9,7 +12,7 @@ const LICENSE: SourceBook["license"] = {
   holder: "Ites Shynbatyr",
   status: "active",
   validUntil: null,
-  allows: { translation: true, adaptation: true, aiProcessing: false, paidAccess: true },
+  allows: { translation: true, adaptation: true, aiProcessing: true, paidAccess: true },
 };
 
 const COVER: SourceBook["cover"] = {
@@ -30,6 +33,7 @@ export const BAKALY_BOOKS: SourceBook[] = [
     genre: "Хикая",
     version: 1,
     cover: COVER,
+    sentences: sentencesA1,
     description: {
       kk: "Мейрамбек пен Айбар — ауылдағы екі дос. Жазғы демалыста олар Бақалы көліне барып, судан көне алтын білезік табады. Енді не істеу керек?",
       en: "Two friends from a Kazakh village ride to Lake Bakaly and find an old gold bracelet in the water. What should they do with it?",
@@ -174,6 +178,7 @@ export const BAKALY_BOOKS: SourceBook[] = [
     genre: "Хикая",
     version: 1,
     cover: COVER,
+    sentences: sentencesA2,
     description: {
       kk: "Жазғы демалыс басталды. Мейрамбек пен Айбар картада жоқ Бақалы көліне барып, бақалардың арасынан алтын білезік табады.",
       en: "The summer holidays have begun. Meirambek and Aibar ride to a lake that is not on any map and find a gold bracelet among the frogs.",
@@ -320,6 +325,7 @@ export const BAKALY_BOOKS: SourceBook[] = [
     genre: "Хикая",
     version: 1,
     cover: COVER,
+    sentences: sentencesB1,
     description: {
       kk: "Ауылдағы екі достың шілдедегі бір күні: жолдағы кездесулер, көл жағасындағы әзіл-қалжың және адалдықты сынайтын алтын білезік.",
       en: "One July day in the life of two village friends: meetings on the road, jokes by the lake and a gold bracelet that tests their honesty.",
