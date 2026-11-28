@@ -2,6 +2,10 @@ import type { SourceBook } from "../lib/types";
 import { BAKALY_BOOKS } from "./bakaly";
 import { INSTITUTE_BOOKS } from "./institute";
 import { IMPORTED_BOOKS } from "./imported";
+import sentencesLittleFoal from "./sentences/the-little-foal.json";
+import sentencesEagleGirl from "./sentences/the-eagle-girl.json";
+import sentencesSilentDombra from "./sentences/the-silent-dombra.json";
+import sentencesSaltRoad from "./sentences/the-salt-road.json";
 
 // Demo stories written for this project. They have no third-party rights holder,
 // and their Kazakh glosses still need a native speaker's review before real readers see them.
@@ -32,6 +36,7 @@ export const SOURCE_BOOKS: SourceBook[] = [
     },
     keyWords: ["foal", "steppe", "village", "look for", "afraid", "safe"],
     license: DEMO_LICENSE,
+    sentences: sentencesLittleFoal,
     chapters: [
       {
         title: "A Cold Morning",
@@ -66,6 +71,7 @@ export const SOURCE_BOOKS: SourceBook[] = [
     },
     keyWords: ["eagle", "hunter", "trust", "patience", "glove", "give up"],
     license: DEMO_LICENSE,
+    sentences: sentencesEagleGirl,
     chapters: [
       {
         title: "The Old Hunter",
@@ -110,6 +116,7 @@ export const SOURCE_BOOKS: SourceBook[] = [
     },
     keyWords: ["dombra", "wedding", "melody", "shepherd", "repair", "whisper"],
     license: DEMO_LICENSE,
+    sentences: sentencesSilentDombra,
     chapters: [
       {
         title: "A Wooden Box",
@@ -144,6 +151,7 @@ export const SOURCE_BOOKS: SourceBook[] = [
     },
     keyWords: ["merchant", "caravan", "debt", "well", "reluctantly", "wealth"],
     license: DEMO_LICENSE,
+    sentences: sentencesSaltRoad,
     chapters: [
       {
         title: "The Merchant's Bargain",

@@ -14,6 +14,7 @@ const threeChapters = (change: Partial<SourceBook> = {}): SourceBook => ({
   slug: "test",
   work: "test",
   chapters: ["One", "Two", "Three"].map((title) => ({ title, paragraphs: ["Dana is ten."] })),
+  sentences: undefined,
   ...change,
 });
 
