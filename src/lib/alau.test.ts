@@ -10,6 +10,7 @@ import {
   paginate,
   resolveLemma,
   sentenceGroups,
+  splitSentences,
 } from "./publish";
 import { createRateLimiter, isLicenseValid, serveChapter } from "./serve";
 import { INITIAL_STATE, addWord, mergeProgress, parseStoredState, progressPercent } from "./state";
@@ -118,6 +119,26 @@ describe("sentence translations", () => {
     ]);
     expect(groupsOf('"Kara! Come back!" The bird flew.')).toEqual(['"Kara! Come back!"', "The bird flew."]);
     expect(groupsOf("“Look! Look!” said Dana.")).toEqual(["“Look! Look!” said Dana."]);
+  });
+
+  it("does not end a sentence inside a title, a number sign or a decimal", () => {
+    const cut = (text: string) => splitSentences(text).map((s) => s.trim());
+    expect(cut("Hello, Mr. Smith. Dr. Ali came. He is 2.5 years old.")).toEqual([
+      "Hello, Mr. Smith.",
+      "Dr. Ali came.",
+      "He is 2.5 years old.",
+    ]);
+    expect(cut("We went to school No. 2 in town. He said No. Then he left.")).toEqual([
+      "We went to school No. 2 in town.",
+      "He said No.",
+      "Then he left.",
+    ]);
+    expect(cut("She said, 'Ask your friend.'\" He ran... Then he stopped!")).toEqual([
+      "She said, 'Ask your friend.'\"",
+      "He ran...",
+      "Then he stopped!",
+    ]);
+    expect(cut("No full stop at the end")).toEqual(["No full stop at the end"]);
   });
 
   it("does not treat an apostrophe as a quote", () => {

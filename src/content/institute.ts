@@ -1,4 +1,5 @@
 import type { SourceBook } from "../lib/types";
+import sentencesA1 from "./sentences/institute-of-artificial-consciousness-a1.json";
 
 // "The Institute of Advanced Research and Experimental Artificial Consciousness": the Kazakh
 // original and its English translations at four levels, from the author's PDFs (a1, а2, В1, с1).
@@ -31,6 +32,7 @@ export const INSTITUTE_BOOKS: SourceBook[] = [
     genre: "Ғылыми фантастика",
     version: 1,
     cover: COVER,
+    sentences: sentencesA1,
     description: {
       kk: "Айқын — Астанадағы жас балетмейстер. Ол Алматыда досына көмектеседі, отбасымен сөйлеседі, ал бір түні гладиатор болып оянады. Бұл түс пе, әлде тәжірибе ме?",
       en: "Aikyn is a young ballet master from Astana. He helps a friend in Almaty, argues with his family, and one night wakes up as a gladiator. Is it a dream or an experiment?",

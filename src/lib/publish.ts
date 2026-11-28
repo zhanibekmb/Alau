@@ -133,7 +133,26 @@ export function tokenize(text: string, ctx: Context): Token[] {
 
 /** Sense keys use ":", never ".", so a full stop always ends a sentence. */
 export function splitSentences(paragraph: string): string[] {
-  return paragraph.match(/[^.!?]+[.!?]*["”]?\s*/g) ?? [];
+  const sentences: string[] = [];
+  let start = 0;
+  // A sentence ends at .!? (with closing quotes) followed by a space or the end, so "2.5" stays whole.
+  for (const end of paragraph.matchAll(/[.!?]+['"”’]*(?:\s+|$)/g)) {
+    const next = end.index + end[0].length;
+    if (next === start || isAbbreviation(paragraph, end.index, next)) continue;
+    sentences.push(paragraph.slice(start, next));
+    start = next;
+  }
+  if (start < paragraph.length) sentences.push(paragraph.slice(start));
+  return sentences;
+}
+
+/** "Mr. Smith", "Dr. Ali", "No. 2": a full stop that does not end the sentence. */
+function isAbbreviation(text: string, dot: number, next: number): boolean {
+  if (text[dot] !== "." || text[dot + 1] === ".") return false;
+  const word = text.slice(0, dot).match(/(?:^|[^A-Za-z])([A-Za-z]+)$/)?.[1];
+  const following = text[next] ?? "";
+  if (word === "No") return /\d/.test(following);
+  return ["Mr", "Mrs", "Ms", "Dr"].includes(word ?? "") && /[A-Z]/.test(following);
 }
 
 /** Whether a quote is still open after `text`. A straight quote toggles, “ opens, ” closes; ’ is an apostrophe. */
