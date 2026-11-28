@@ -2,6 +2,7 @@ import type { SourceBook } from "../lib/types";
 import sentencesA1 from "./sentences/secret-of-lake-bakaly-a1.json";
 import sentencesA2 from "./sentences/secret-of-lake-bakaly-a2.json";
 import sentencesB1 from "./sentences/secret-of-lake-bakaly-b1.json";
+import sentencesB2 from "./sentences/secret-of-lake-bakaly-b2.json";
 
 // "The Secret of Lake Bakaly" by Ites Shynbatyr: the Kazakh original and its English
 // translations adapted to four levels. Taken from the author's PDFs (А1, А2, В1, Б2-С1).
@@ -571,6 +572,7 @@ export const BAKALY_BOOKS: SourceBook[] = [
     genre: "Хикая",
     version: 1,
     cover: COVER,
+    sentences: sentencesB2,
     description: {
       kk: "Повестің толық мәтінге жақын нұсқасы (B2–C1). Бақалы көлінен табылған бес ұрпақтың мұрасы екі досты маңызды шешімге алып келеді.",
       en: "The fullest version of the story (B2–C1). A family heirloom kept for five generations turns up in Lake Bakaly and leads two friends to an important choice.",
