@@ -90,6 +90,53 @@ export const DictionaryIcon = ({ className }: { className?: string }) => (
     <path d="M13.5 2.5h4v8.5l-2-1.6-2 1.6z" fill="#201f4b" fillOpacity="0.85" />
   </svg>
 );
+// The icons below follow Lucide's drawings (https://lucide.dev), ISC License,
+// Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 (Feather, MIT),
+// all other copyright (c) for Lucide are held by Lucide Contributors 2022.
+export const ClockIcon = (p: Props) => (
+  <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>
+);
+/** Stacked sheets: how many chapters a book has. */
+export const LayersIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+    <path d="M2 12.65l9.17 4.16a2 2 0 0 0 1.66 0L22 12.65" /><path d="M2 17.65l9.17 4.16a2 2 0 0 0 1.66 0L22 17.65" />
+  </Icon>
+);
+export const HeartIcon = ({ filled, ...p }: Props & { filled?: boolean }) => (
+  <Icon {...p} fill={filled ? "currentColor" : "none"}>
+    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z" />
+  </Icon>
+);
+/** Four rising bars: the four levels, A1 to B2 (matches the level pills' steps). */
+export const LevelsIcon = (p: Props) => (
+  <Icon {...p}><path d="M4 21v-4" /><path d="M9.33 21v-8" /><path d="M14.67 21V8" /><path d="M20 21V4" /></Icon>
+);
+/** A pointer with click rays: "one tap". */
+export const TapIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M14 4.1L12 6" /><path d="M5.1 8l-2.9-.8" /><path d="M6 12l-1.9 2" /><path d="M7.2 2.2L8 5.1" />
+    <path d="M9.04 9.69a.5.5 0 0 1 .65-.65l11 4.5a.5.5 0 0 1-.07.95l-4.35 1.04a1 1 0 0 0-.74.74l-1.04 4.35a.5.5 0 0 1-.95.07z" />
+  </Icon>
+);
+/** Book spines on a shelf: books read. */
+export const BooksIcon = (p: Props) => (
+  <Icon {...p}><path d="M16 6l4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></Icon>
+);
+export const CheckCircleIcon = (p: Props) => (
+  <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2 4-4" /></Icon>
+);
+export const AlertIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+    <path d="M12 9v4" /><path d="M12 17h.01" />
+  </Icon>
+);
+export const SlidersIcon = (p: Props) => (
+  <Icon {...p}>
+    <path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" />
+  </Icon>
+);
 export const LockIcon = (p: Props) => (
   <Icon {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icon>
 );

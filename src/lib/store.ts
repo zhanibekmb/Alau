@@ -12,6 +12,7 @@ import {
   type SavedWord,
   type Settings,
 } from "./state";
+import { shouldRecordQuizAnswer } from "./chapter-quiz";
 import { answer } from "./review";
 import { MAX_DAY_SECONDS, dayKey } from "./streak";
 import { applyServerData, type ReaderData, type SyncOp } from "./sync";
@@ -126,6 +127,12 @@ export const recordReview = (id: string, knew: boolean) => {
     return { ...s, reviews: { ...s.reviews, [id]: review } };
   });
   if (review) syncSink?.({ type: "review", id, review });
+};
+
+/** A first answer in the after-chapter quiz: a miss always counts, a right answer only when due (D1). */
+export const recordQuizAnswer = (id: string, correct: boolean) => {
+  ensureLoaded();
+  if (shouldRecordQuizAnswer(state.reviews[id], correct, Date.now())) recordReview(id, correct);
 };
 
 export const saveWord = (word: SavedWord) => {

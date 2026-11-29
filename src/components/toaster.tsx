@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { SOURCE_PARAM, parseSignupSource, rememberSignupSource } from "@/lib/signup-source";
 import { hideToast, showToast, useToast } from "@/lib/toast";
 import { CheckIcon, CloseIcon } from "./icons";
+import { StreakFlame } from "./streak";
 
 /**
  * Shows the current toast. Also turns "?verified=1" (set by the email confirmation link) into a
@@ -40,6 +41,7 @@ export function Toaster() {
             <CheckIcon className="size-4" strokeWidth={2.5} />
           </span>
         )}
+        {toast.tone === "streak" && <StreakFlame lit className="size-5 shrink-0" />}
         <p className="text-sm font-medium">{toast.text}</p>
         {toast.action && (
           <Link

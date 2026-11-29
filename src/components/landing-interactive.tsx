@@ -78,7 +78,7 @@ export function Reasons() {
                   active ? "bg-white text-[#201f4b] shadow-xl" : "bg-white/10 text-white hover:bg-white/15"
                 }`}
               >
-                <span className="font-display text-xl font-extrabold md:text-2xl">{reason.title}</span>
+                <span className="font-display text-xl font-bold md:text-2xl">{reason.title}</span>
                 <span
                   className={`grid transition-[grid-template-rows,opacity] duration-300 ${
                     active ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-70"
@@ -102,7 +102,7 @@ export function Reasons() {
       <div className="lg:col-span-2">
         <Link
           href="/library"
-          className="inline-flex rounded-full bg-[#f59e0b] px-8 py-4 font-display text-lg font-extrabold text-[#201f4b] shadow-lg shadow-black/20 transition-transform hover:scale-[1.03]"
+          className="inline-flex rounded-full bg-[#f59e0b] px-8 py-4 font-display text-lg font-bold text-[#201f4b] shadow-lg shadow-black/20 transition-transform hover:scale-[1.03]"
         >
           Тегін оқуды бастау
         </Link>

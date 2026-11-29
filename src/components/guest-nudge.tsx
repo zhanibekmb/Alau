@@ -9,7 +9,7 @@ import { showToast } from "@/lib/toast";
 import { useAppState, useHydrated } from "@/lib/store";
 import { useEntitlements } from "@/lib/use-entitlements";
 import { Mascot } from "./brand";
-import { useStreak } from "./streak";
+import { StreakFlame, useStreak } from "./streak";
 
 /**
  * A sign-up card for guests on the pages where their data lives (dictionary, my books, profile).
@@ -35,9 +35,10 @@ export function GuestSignUpCard({ className = "" }: { className?: string }) {
     >
       <Mascot pose="onboarding-login" className="size-16 shrink-0 md:size-20" />
       <div className="min-w-0 flex-1 basis-56">
-        <p className="font-bold">
+        <p className="flex items-center gap-1.5 font-bold">
+          {streakText && <StreakFlame lit className="size-5 shrink-0" />}
           {streakText
-            ? `🔥 Серияңыз ${streak!.current} күн — оны сақтаңыз`
+            ? `Серияңыз ${streak!.current} күн — оны сақтаңыз`
             : stash
               ? `Сізде ${stash} бар — оларды жоғалтпаңыз`
               : "Тегін аккаунт ашыңыз"}
@@ -82,7 +83,7 @@ export function useGuestStreakNudge() {
     } catch {
       return; // Storage blocked: better silent than the same toast on every page.
     }
-    showToast(`🔥 ${text}`, "info", 8000, {
+    showToast(text, "streak", 8000, {
       label: "Тіркелу",
       href: signUpHref(window.location.pathname + window.location.search),
     });

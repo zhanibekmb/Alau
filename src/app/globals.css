@@ -175,3 +175,64 @@ body {
 .word-selected:hover {
   background: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
+
+/* Reader: the end-of-chapter and end-of-book celebration (components/reader/celebration.tsx). */
+.confetti-piece {
+  position: absolute;
+  top: 38%;
+  opacity: 0;
+  animation-name: confetti-burst;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.55), var(--up)) rotate(calc(var(--r) * 0.3)) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), 70vh) rotate(var(--r)) scale(1);
+  }
+}
+/* The mascot rises in once and settles: a small lift, no spin. */
+.celebration-jump {
+  animation: mascot-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mascot-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+}
+
+/* Streak (components/streak.tsx): the flame appears once on the end screens, then stays still. */
+.streak-flare {
+  transform-origin: 50% 90%;
+  animation: streak-flare-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes streak-flare-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebration-jump,
+  .streak-flare {
+    animation: none;
+  }
+}
+
+/* Landing display face (Geologica): set a touch tighter, as heavy grotesques want at large sizes. */
+.font-display {
+  letter-spacing: -0.015em;
+}

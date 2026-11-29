@@ -2,7 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { POS_LABELS, type Gloss } from "@/lib/types";
-import { BookmarkIcon, CaretIcon, CheckIcon, CloseIcon } from "../icons";
+import { speak } from "@/lib/speak";
+import { useAppState } from "@/lib/store";
+import { BookmarkIcon, CaretIcon, CheckIcon, CloseIcon, SpeakerIcon } from "../icons";
 
 const WIDTH = 300;
 const ESTIMATED_HEIGHT = 190;
@@ -149,6 +151,7 @@ export function WordPopover({
   }, [anchor, translationOpen, hasTranslation]);
 
   const differs = surface.toLowerCase() !== gloss.lemma.toLowerCase();
+  const { settings } = useAppState();
 
   return (
     <div
@@ -159,15 +162,25 @@ export function WordPopover({
       className={`${sliding ? "transition-[top,left] duration-300 ease-out motion-reduce:transition-none" : ""} fixed z-40 rounded-2xl border border-[var(--r-line)] bg-[var(--r-panel)] p-4 shadow-xl max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-0! max-sm:w-full! max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]`}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-lg font-bold leading-tight" lang="en">
-            {gloss.lemma}
-            {differs && <span className="ml-2 text-sm font-normal text-[var(--r-muted)]">{surface}</span>}
-          </p>
-          <p className="mt-0.5 text-xs text-[var(--r-muted)]">
-            {gloss.ipa && <span>[{gloss.ipa}] · </span>}
-            {POS_LABELS[gloss.pos] ?? gloss.pos}
-          </p>
+        <div className="flex min-w-0 items-start gap-2.5">
+          <button
+            type="button"
+            onClick={() => speak(gloss.lemma, settings.accent)}
+            aria-label={`Тыңдау: ${gloss.lemma}`}
+            className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent transition-colors hover:bg-accent/25 active:scale-95"
+          >
+            <SpeakerIcon className="size-5" />
+          </button>
+          <div className="min-w-0">
+            <p className="text-lg font-bold leading-tight" lang="en">
+              {gloss.lemma}
+              {differs && <span className="ml-2 text-sm font-normal text-[var(--r-muted)]">{surface}</span>}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--r-muted)]">
+              {gloss.ipa && <span>[{gloss.ipa}] · </span>}
+              {POS_LABELS[gloss.pos] ?? gloss.pos}
+            </p>
+          </div>
         </div>
         <button type="button" onClick={onClose} aria-label="Жабу" className="-m-1.5 p-1.5">
           <CloseIcon className="size-5" />

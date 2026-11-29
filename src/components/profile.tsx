@@ -14,7 +14,8 @@ import { useNow } from "@/lib/use-now";
 import { SubscriptionCard, useSignOut } from "./account";
 import { Mascot } from "./brand";
 import { GuestSignUpCard } from "./guest-nudge";
-import { CaretIcon, LockIcon } from "./icons";
+import { AlertIcon, BooksIcon, CaretIcon, CheckCircleIcon, ClockIcon, LockIcon, SlidersIcon, WordsIcon } from "./icons";
+import { StreakFlame } from "./streak";
 
 // Profile from the Figma Desktop screen: account, four numbers, this week's reading against the
 // daily goal, the subscription, and reading settings.
@@ -92,31 +93,38 @@ function ProfileHeader() {
 function StatCards() {
   const { progress, words, reviews, readingDays } = useAppState();
   const now = useNow();
-  const streak = now ? streakOf(readingDays, now).current : 0;
+  const streak = now ? streakOf(readingDays, now) : null;
   const reading = Object.values(progress);
   const pages = reading.reduce((sum, p) => sum + p.page, 0);
   const learned = learnedCount(words, reviews);
   const { signedIn, sessionPending } = useEntitlements();
   const guest = !signedIn && !sessionPending;
 
+  // One quiet card shape. Only the streak carries colour: the Alau flame, once today is read.
+  const mark = "size-[18px] shrink-0";
   const cards = [
-    { icon: "🔥", tint: "bg-[#fdf0b8]", value: `${streak} күн`, label: "Үздіксіз оқу" },
-    { icon: "📚", tint: "bg-[#d5f5e0]", value: `${reading.length} кітап`, label: `${pages} бет оқылды` },
     {
-      icon: "🧠",
-      tint: "bg-[#cdeefd]",
+      icon: <StreakFlame lit={streak?.readToday ?? false} className={mark} />,
+      label: "Үздіксіз оқу",
+      value: `${streak?.current ?? 0} күн`,
+      detail: streak && streak.best > 0 ? `Ең ұзағы: ${streak.best} күн` : "Бүгін бастаңыз",
+    },
+    { icon: <BooksIcon className={mark} />, label: "Кітаптар", value: `${reading.length} кітап`, detail: `${pages} бет оқылды` },
+    {
+      icon: <WordsIcon className={mark} />,
+      label: "Сөздік",
       value: `${Object.keys(words).length} сөз`,
       // Review is an account feature, so a guest's "learned" is always 0: not shown.
-      label: !guest && learned > 0 ? `Сөздікте · ${learned} үйренілді` : "Сөздікте",
+      detail: !guest && learned > 0 ? `${learned} үйренілді` : "сақталған сөздер",
     },
-    { icon: "⏱️", tint: "bg-[#dbdbff]", value: formatDuration(totalSeconds(readingDays)), label: "жалпы оқу уақыты" },
+    { icon: <ClockIcon className={mark} />, label: "Оқу уақыты", value: formatDuration(totalSeconds(readingDays)), detail: "барлығы" },
   ];
 
   return (
     <>
     {guest && (
       <p className="mt-5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
-        <span aria-hidden="true">⚠️</span>
+        <AlertIcon className="size-4 shrink-0 text-amber-600" />
         Бұл нәтижелер тек осы браузерде сақталған.
         <Link href={signUpHref("/profile")} className="font-medium text-amber-700 underline underline-offset-2">
           Сақтау
@@ -124,13 +132,14 @@ function StatCards() {
       </p>
     )}
     <dl className={`${guest ? "mt-3" : "mt-5"} grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5`}>
-      {cards.map(({ icon, tint, value, label }) => (
-        <div key={label} className="rounded-3xl border border-line bg-white p-4 shadow-sm shadow-black/[0.03] md:p-5">
-          <span className={`flex size-11 items-center justify-center rounded-xl text-xl ${tint}`} aria-hidden="true">
+      {cards.map(({ icon, label, value, detail }) => (
+        <div key={label} className="rounded-2xl border border-line bg-white p-4 md:p-5">
+          <dt className="flex items-center gap-2 text-sm font-medium text-muted">
             {icon}
-          </span>
-          <dd className="mt-4 text-2xl font-bold md:text-3xl">{value}</dd>
-          <dt className="mt-1 text-sm text-muted">{label}</dt>
+            {label}
+          </dt>
+          <dd className="mt-3 text-2xl font-bold tabular-nums tracking-tight md:text-[28px]">{value}</dd>
+          <dd className="mt-0.5 text-[13px] text-muted">{detail}</dd>
         </div>
       ))}
     </dl>
@@ -220,13 +229,19 @@ function WeeklyActivity({ onChangeGoal }: { onChangeGoal: () => void }) {
       </ol>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
-        <p className="text-muted">
+        <p className="flex items-center gap-1.5 text-muted">
           {left > 0 ? (
             <>
-              🔥 Бүгінгі норманы орындауға <b className="font-semibold text-ink">{left} минут</b> қалды!
+              <StreakFlame lit className="size-4 shrink-0" />
+              <span>
+                Бүгінгі норманы орындауға <b className="font-semibold text-ink">{left} минут</b> қалды!
+              </span>
             </>
           ) : (
-            <>✅ Бүгінгі норма орындалды. Жарайсыз!</>
+            <>
+              <CheckCircleIcon className="size-4 shrink-0 text-emerald-600" />
+              <span>Бүгінгі норма орындалды. Жарайсыз!</span>
+            </>
           )}
         </p>
         <button type="button" onClick={onChangeGoal} className="font-medium text-amber-600 hover:underline">
@@ -243,8 +258,9 @@ function Settings({ goalRef }: { goalRef: RefObject<HTMLSelectElement | null> })
 
   return (
     <section className="mt-5 rounded-3xl border border-line bg-sidebar p-5" aria-labelledby="settings-title">
-      <h2 id="settings-title" className="text-xl font-semibold">
-        <span aria-hidden="true">⚙️ </span>Оқу және аккаунт параметрлері
+      <h2 id="settings-title" className="flex items-center gap-2 text-xl font-semibold">
+        <SlidersIcon className="size-5 shrink-0 text-muted" />
+        Оқу және аккаунт параметрлері
       </h2>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <SettingRow title="Ағылшын дыбысталу акценті" hint="Сөздіктегі сөздердің дауысы">

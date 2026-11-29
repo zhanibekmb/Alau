@@ -12,7 +12,7 @@ import { useEntitlements } from "@/lib/use-entitlements";
 import { showToast } from "@/lib/toast";
 import { useNow } from "@/lib/use-now";
 import { Mascot } from "./brand";
-import { LogoutIcon } from "./icons";
+import { BookOpenIcon, LogoutIcon } from "./icons";
 
 /** "Жанатбек Қалниязов" → "ЖҚ"; "aikyn" → "A". */
 export function initials(name: string): string {
@@ -169,7 +169,7 @@ export function SubscriptionCard() {
         <ul className="mt-4 flex flex-col gap-1.5 border-t border-white/15 pt-4 text-sm">
           {books.map((item) => (
             <li key={item.work} className="flex items-center gap-2">
-              <span aria-hidden="true">📖</span>
+              <BookOpenIcon className="size-4 shrink-0 text-white/70" />
               <span className="min-w-0 flex-1 truncate">{item.workTitle}</span>
               <span className="text-white/60">мерзімсіз</span>
             </li>

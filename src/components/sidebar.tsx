@@ -7,6 +7,7 @@ import { updateSettings, useAppState, useHydrated } from "@/lib/store";
 import { AccountBadge } from "./account";
 import { Flame, Logo } from "./brand";
 import { BookOpenIcon, HomeIcon, PanelIcon, UserIcon, WordsIcon } from "./icons";
+import { SidebarStreak } from "./streak";
 import { Tooltip } from "./tooltip";
 
 const LINKS = [
@@ -72,7 +73,10 @@ export function Sidebar() {
           })}
         </nav>
 
-        <div className="mt-auto border-t border-line pt-4">
+        <div className="mt-auto mb-4">
+          <SidebarStreak />
+        </div>
+        <div className="border-t border-line pt-4">
           <AccountBadge />
         </div>
       </aside>

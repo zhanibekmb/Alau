@@ -9,6 +9,7 @@ import { BookCard, BookCover } from "./book-card";
 import { Mascot } from "./brand";
 import { GuestSignUpCard } from "./guest-nudge";
 import { CatalogSkeleton, Chip, ChipRow, PhoneHeader, SearchField } from "./catalog";
+import { CheckCircleIcon, WordsIcon } from "./icons";
 import { StreakChip } from "./streak";
 
 type Tab = "all" | "reading" | "saved" | "finished";
@@ -63,11 +64,11 @@ export function MyBooks({ books }: { books: BookInfo[] }) {
         <ul className="-mx-5 mt-[15px] flex gap-2.5 overflow-x-auto px-5 text-[15px] font-medium whitespace-nowrap [scrollbar-width:none] max-md:w-[calc(100%+2.5rem)] md:mx-0 md:mt-0 md:px-0 md:text-lg">
           <StreakChip className="shrink-0 md:rounded-xl" />
           <li className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-line px-3.5 md:rounded-xl md:border-0 md:bg-[#9ee89c] md:text-white">
-            <span aria-hidden="true">✅</span>
+            <CheckCircleIcon className="size-5 shrink-0 text-muted md:text-white" />
             {groups.finished.length} кітап
           </li>
           <li className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-line px-3.5 md:hidden">
-            <span aria-hidden="true">🧠</span>+{Object.keys(state.words).length} сөз
+            <WordsIcon className="size-5 shrink-0 text-muted" />+{Object.keys(state.words).length} сөз
           </li>
         </ul>
       </div>

@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 // one replaces the old. The Toaster in the root layout shows it, so it survives navigation.
 
 export type ToastAction = { label: string; href: string };
-export type Toast = { id: number; text: string; tone: "info" | "success"; action?: ToastAction };
+export type Toast = { id: number; text: string; tone: "info" | "success" | "streak"; action?: ToastAction };
 
 let current: Toast | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;

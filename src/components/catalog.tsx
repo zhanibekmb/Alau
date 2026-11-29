@@ -6,21 +6,19 @@ import { progressPercent } from "@/lib/state";
 import { useAppState, useHydrated } from "@/lib/store";
 import { LEVEL_TITLES, LEVELS, type BookInfo, type Level } from "@/lib/types";
 import { BookCard, BookCover } from "./book-card";
-import { Flame, Mascot } from "./brand";
+import { Mascot } from "./brand";
 import { SearchIcon } from "./icons";
+import { StreakBadge } from "./streak";
 
 type Filter = Level | "all";
 
-/** Phone page header from the Figma Mobile Version: title, flame mark, one-line purpose. */
+/** Phone page header: title, the reading streak (always in sight), one-line purpose. */
 export function PhoneHeader({ title, children }: { title: string; children: ReactNode }) {
   return (
     <header className="md:hidden">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{title}</h1>
-        {/* The flame leads to the landing page, like the logo in the desktop sidebar. */}
-        <Link href="/" aria-label="Alau басты беті" className="-m-2 shrink-0 p-2">
-          <Flame className="size-[30px]" />
-        </Link>
+        <StreakBadge />
       </div>
       <p className="mt-[15px] text-sm leading-[19px] text-muted">{children}</p>
     </header>

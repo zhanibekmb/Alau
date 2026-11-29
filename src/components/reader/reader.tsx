@@ -21,8 +21,12 @@ import { nudgeAfterSave, signUpHref } from "@/lib/guest-nudge";
 import { showToast } from "@/lib/toast";
 import { ChapterMenu, OriginalPanel, SettingsPanel } from "./panels";
 import { ChapterEnd, chapterEndDue, markChapterEndShown } from "./chapter-end";
+import { ChapterQuiz } from "./chapter-quiz";
+import { afterChapter, buildChapterQuiz, type AfterChapter, type QuizQuestion } from "@/lib/chapter-quiz";
 import { Paywall } from "./paywall";
 import { useGuestStreakNudge } from "../guest-nudge";
+import { StreakHero, useStreakExtendedToast } from "../streak";
+import { CelebrationHero, CelebrationStats, Confetti, useCelebrationBuzz } from "./celebration";
 import { WordPopover, groupRect, placePopover, type PopoverPlace, type Rect } from "./word-popover";
 
 const FONT_FAMILY = { serif: "var(--ff-pt-serif)", sans: "var(--ff-inter)", lora: "var(--ff-lora)" };
@@ -170,14 +174,17 @@ export function Reader({
   /** Google sign-in keys are set (server side), so sign-up buttons can go straight to Google. */
   googleEnabled?: boolean;
 }) {
-  const { progress, words, settings } = useAppState();
+  const { progress, words, reviews, settings } = useAppState();
   const hydrated = useHydrated();
   const stored = progress[book.slug];
 
   const [chosenPage, setChosenPage] = useState<number | null>(startPage ?? null);
   const [showFinish, setShowFinish] = useState(false);
-  /** A guest has just finished this chapter: the "Тарау аяқталды!" screen (chapter-end.tsx). */
-  const [chapterEnd, setChapterEnd] = useState<number | null>(null);
+  /**
+   * A chapter was just finished: its quiz (chapter-quiz.tsx), then for a guest the
+   * "Тарау аяқталды!" sign-up screen (chapter-end.tsx). The plan comes from afterChapter.
+   */
+  const [after, setAfter] = useState<{ chapter: number; plan: AfterChapter; questions: QuizQuestion[]; step: "quiz" | "end" } | null>(null);
   const [panel, setPanel] = useState<"chapters" | "settings" | "original" | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   /** The sentence translation is shown in the card and its group highlighted in the text. */
@@ -206,8 +213,9 @@ export function Reader({
     }
   }, [book.slug, book.totalPages, page, isReady]);
 
-  useReadingTimer(isReady && !showFinish && chapterEnd === null);
+  useReadingTimer(isReady && !showFinish && after === null);
   useGuestStreakNudge();
+  useStreakExtendedToast(!signedIn && !sessionPending);
 
   const savedIds = new Set(Object.keys(words));
   const bookWordCount = Object.values(words).filter((w) => w.slug === book.slug).length;
@@ -272,36 +280,51 @@ export function Reader({
 
   const goTo = (next: number) => {
     setSelection(null);
-    setChapterEnd(null);
+    setAfter(null);
     setChosenPage(next);
     window.scrollTo({ top: 0 });
+  };
+
+  /** The plain turn: the next page, or the finish screen after the book's last page. */
+  const turnPage = () => {
+    if (page === null) return;
+    if (page < book.totalPages) {
+      goTo(page + 1);
+    } else {
+      recordProgress(book.slug, { page, totalPages: book.totalPages, finished: true, updatedAt: Date.now() });
+      setSelection(null);
+      setAfter(null);
+      setShowFinish(true);
+      window.scrollTo({ top: 0 });
+    }
   };
 
   const onNext = () => {
     if (page === null) return;
     // Only a forward turn from a chapter's last page; menu jumps, going back and resuming never show it.
     const finished = chapterInfo && page === chapterInfo.lastPage ? chapterInfo.n : null;
-    if (
-      finished !== null &&
-      finished <= lastChapterEnd &&
-      hydrated &&
-      !signedIn &&
-      !sessionPending &&
-      chapterEndDue(book.slug, finished)
-    ) {
+    const ready = hydrated && !sessionPending;
+    const questions =
+      finished !== null && ready && file?.chapter === finished && chapterInfo
+        ? buildChapterQuiz(file, book, chapterInfo, words, reviews)
+        : [];
+    const plan = afterChapter({
+      finished,
+      lastPage: page === book.totalPages,
+      ready,
+      guest: !signedIn,
+      signUpUntil: lastChapterEnd,
+      due: finished !== null && chapterEndDue(book.slug, finished),
+      hasQuiz: questions.length > 0,
+    });
+    if (plan && finished !== null) {
       markChapterEndShown(book.slug, finished);
       setSelection(null);
-      setChapterEnd(finished);
+      setAfter({ chapter: finished, plan, questions, step: plan.quiz ? "quiz" : "end" });
       window.scrollTo({ top: 0 });
       return;
     }
-    if (page < book.totalPages) {
-      goTo(page + 1);
-    } else {
-      recordProgress(book.slug, { page, totalPages: book.totalPages, finished: true, updatedAt: Date.now() });
-      setSelection(null);
-      setShowFinish(true);
-    }
+    turnPage();
   };
 
   const percent = page === null ? 0 : (page / book.totalPages) * 100;
@@ -358,10 +381,25 @@ export function Reader({
       </header>
 
       <main
-        className={`mx-auto flex w-full max-w-[680px] flex-1 flex-col px-5 pt-5 md:px-4 md:pt-10 ${isReady && !showFinish && chapterEnd === null ? "" : "pb-10"}`}
+        className={`mx-auto flex w-full max-w-[680px] flex-1 flex-col px-5 pt-5 md:px-4 md:pt-10 ${isReady && !showFinish && after === null ? "" : "pb-10"}`}
       >
-        {chapterEnd !== null ? (
-          <ChapterEnd book={book} chapter={chapterEnd} googleEnabled={googleEnabled} onNext={() => page !== null && goTo(page + 1)} />
+        {after !== null ? (
+          after.step === "quiz" ? (
+            <ChapterQuiz
+              key={after.chapter}
+              questions={after.questions}
+              book={book}
+              doneLabel={after.plan.signUp ? "Жалғастыру" : after.plan.then === "finish" ? "Кітапты аяқтау" : "Келесі тарау"}
+              onDone={() => {
+                if (after.plan.signUp) {
+                  setAfter({ ...after, step: "end" });
+                  window.scrollTo({ top: 0 });
+                } else turnPage();
+              }}
+            />
+          ) : (
+            <ChapterEnd book={book} chapter={after.chapter} googleEnabled={googleEnabled} onNext={turnPage} />
+          )
         ) : showFinish ? (
           <FinishScreen
             book={book}
@@ -456,7 +494,7 @@ export function Reader({
         )}
       </main>
 
-      {isReady && !showFinish && chapterEnd === null && (
+      {isReady && !showFinish && after === null && (
         <>
           <Mascot pose="audio-book" className="pointer-events-none fixed bottom-6 left-8 hidden size-24 xl:block" />
           {hydrated && !settings.hintSeen && (
@@ -549,14 +587,23 @@ export function Unavailable() {
 }
 
 function FinishScreen({ book, wordCount, onRestart }: { book: BookInfo; wordCount: number; onRestart: () => void }) {
+  useCelebrationBuzz();
+  const stats = [
+    { value: book.chapters.length, label: "тарау оқылды" },
+    { value: book.totalPages, label: "бет" },
+    { value: wordCount, label: "сөз сөздікте" },
+  ].filter((s) => s.value > 0);
   return (
-    <div className="flex flex-col items-center gap-3 py-12 text-center">
-      <Mascot pose="level-up" className="size-32 animate-pop" />
-      <h1 className="text-3xl font-bold">Құттықтаймыз!</h1>
-      <p className="text-[var(--r-muted)]">
-        Сіз «{book.title}» кітабын оқып бітірдіңіз. Сөздікте осы кітаптан {wordCount} сөз бар.
+    <div className="flex flex-col items-center py-10 text-center">
+      <Confetti pieces={60} />
+      <CelebrationHero size="lg" />
+      <h1 className="animate-card-in text-3xl font-bold tracking-tight [animation-delay:200ms] [animation-fill-mode:both]">Кітап оқылды!</h1>
+      <p className="mt-2 max-w-md animate-card-in text-[var(--r-muted)] [animation-delay:300ms] [animation-fill-mode:both]">
+        Сіз «{book.title}» ({book.level}) кітабын басынан аяғына дейін ағылшынша оқыдыңыз.
       </p>
-      <div className="mt-4 flex flex-wrap justify-center gap-2">
+      <CelebrationStats stats={stats} startDelay={500} />
+      <StreakHero delay={500 + stats.length * 160} />
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
         <Link href="/library" className="rounded-2xl bg-accent px-5 py-3 font-medium text-on-accent">
           Кітапханаға оралу
         </Link>

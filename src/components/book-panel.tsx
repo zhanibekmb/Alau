@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toggleSavedBook, useAppState } from "@/lib/store";
 import type { BookInfo } from "@/lib/types";
 import { BookCover } from "./book-card";
-import { CloseIcon } from "./icons";
+import { BookOpenIcon, ClockIcon, CloseIcon, HeartIcon, LayersIcon, WordsIcon } from "./icons";
 
 /** Key words shown before "+ басқа сөздер". */
 const FIRST_WORDS = 4;
@@ -56,17 +56,17 @@ export function BookPanel({ book }: { book: BookInfo }) {
 
           <dl className="mt-5 grid grid-cols-[repeat(3,88px)] gap-5 text-center md:grid-cols-[repeat(3,116px)]">
             {[
-              ["Уақыты", "⏱", `${book.minutes} мин`],
-              ["Көлемі", "📑", `${book.chapters.length} тарау`],
-              ["Сөздік қор", "", `+${book.keyWords.length} сөз`],
-            ].map(([label, emoji, value]) => (
+              { label: "Уақыты", Icon: ClockIcon, value: `${book.minutes} мин` },
+              { label: "Көлемі", Icon: LayersIcon, value: `${book.chapters.length} тарау` },
+              { label: "Сөздік қор", Icon: WordsIcon, value: `+${book.keyWords.length} сөз` },
+            ].map(({ label, Icon, value }) => (
               <div
                 key={label}
                 className="flex h-14 flex-col justify-center rounded-xl border border-line px-1 md:h-[60px] md:border-0 md:bg-sidebar"
               >
                 <dt className="text-xs text-muted md:text-sm">{label}</dt>
-                <dd className="text-[13px] font-semibold md:text-sm">
-                  {emoji && <span aria-hidden="true">{emoji} </span>}
+                <dd className="mt-0.5 flex items-center justify-center gap-1 text-[13px] font-semibold md:text-sm">
+                  <Icon className="size-4 shrink-0 text-muted" />
                   {value}
                 </dd>
               </div>
@@ -76,7 +76,7 @@ export function BookPanel({ book }: { book: BookInfo }) {
           <section className="mt-5 flex flex-col rounded-2xl border border-line bg-sidebar p-5 md:mt-8">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold md:text-base">
-                <span aria-hidden="true">📖 </span>Кітап не туралы? <span className="font-normal">(Introduction)</span>
+                Кітап не туралы? <span className="font-normal text-muted">(Introduction)</span>
               </h3>
               <LanguageSwitch value={language} onChange={setLanguage} className="max-md:hidden" />
             </div>
@@ -142,14 +142,14 @@ export function BookPanel({ book }: { book: BookInfo }) {
             onClick={() => toggleSavedBook(book.slug)}
             className="flex h-[50px] items-center gap-2 rounded-xl border border-line px-4 font-medium transition-colors hover:bg-sidebar md:text-lg"
           >
-            <span aria-hidden="true">{saved ? "🧡" : "🤍"}</span>
+            <HeartIcon filled={saved} className={`size-5 transition-colors ${saved ? "text-accent" : "text-muted"}`} />
             {saved ? "Сақталды" : "Сақтау"}
           </button>
           <Link
             href={`/read/${book.slug}`}
             className="flex h-[50px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent font-medium text-white shadow-md shadow-accent/30 md:text-lg"
           >
-            <span aria-hidden="true">📖</span>
+            <BookOpenIcon className="size-5" />
             {startLabel}
           </Link>
         </footer>
@@ -171,9 +171,8 @@ function LanguageSwitch({ value, onChange, className }: {
           type="button"
           aria-pressed={value === code}
           onClick={() => onChange(code)}
-          className={`rounded-md px-2 py-1 font-medium transition-colors ${value === code ? "bg-ink text-white" : "text-muted"}`}
+          className={`rounded-md px-2.5 py-1 font-medium transition-colors ${value === code ? "bg-ink text-white" : "text-muted hover:text-ink"}`}
         >
-          <span aria-hidden="true">{code === "kk" ? "🇰🇿 " : "🇬🇧 "}</span>
           {code === "kk" ? "Қаз" : "Eng"}
         </button>
       ))}
